@@ -1,0 +1,150 @@
+@page "/"
+@rendermode InteractiveServer
+@using Microsoft.Identity.Web
+@inject ChatApp.Services.FoundryChatService Chat
+@inject ChatApp.Services.ChatOptions Options
+@inject IServiceProvider Services
+@inject ILogger<Home> Logger
+
+<PageTitle>MCP Chat</PageTitle>
+
+<div class="chat-container">
+    <div class="chat-intro">
+        <h1>Ask about people, matters &amp; financials</h1>
+        <p>
+            Powered by <strong>gpt-5.1</strong> on Azure AI Foundry, calling two MCP servers through
+            Azure API Management: <span class="pill">Workday</span> (HR, native passthrough) and
+            <span class="pill">Financials</span> (REST-as-MCP).
+        </p>
+    </div>
+
+    <div class="messages">
+        @foreach (var m in _messages)
+        {
+            <div class="message @m.Role">
+                <div class="bubble">
+                    @if (m.ToolCalls.Count > 0)
+                    {
+                        <div class="tool-calls">
+                            @foreach (var tc in m.ToolCalls)
+                            {
+                                <span class="tool-chip" title="@tc.Arguments">🔧 @tc.Server / @tc.Tool</span>
+                            }
+                        </div>
+                    }
+                    <div class="text">@m.Text</div>
+                </div>
+            </div>
+        }
+        @if (_busy)
+        {
+            <div class="message assistant">
+                <div class="bubble"><div class="text typing">Thinking…</div></div>
+            </div>
+        }
+    </div>
+
+    @if (_error is not null)
+    {
+        <div class="error-banner">@_error</div>
+    }
+
+    <EditForm Model="this" OnValidSubmit="SendAsync" class="composer">
+        <InputText @bind-Value="_input" class="composer-input" placeholder="e.g. Which partner is responsible for the most matters, and what have they billed?" disabled="@_busy" />
+        <button type="submit" class="composer-send" disabled="@(_busy || string.IsNullOrWhiteSpace(_input))">Send</button>
+    </EditForm>
+
+    <div class="suggestions">
+        @foreach (var s in Suggestions)
+        {
+            <button class="suggestion" @onclick="() => UseSuggestion(s)" disabled="@_busy">@s</button>
+        }
+    </div>
+</div>
+
+@code {
+    private readonly List<ChatMessage> _messages = new();
+    private string _input = string.Empty;
+    private string? _previousResponseId;
+    private bool _busy;
+    private string? _error;
+
+    private static readonly string[] Suggestions =
+    [
+        "List five people and their titles.",
+        "Show the open matters and who the responsible partner is.",
+        "What is the total amount billed across all invoices?",
+        "Which practice group has the most billable hours this period?",
+    ];
+
+    private void UseSuggestion(string s)
+    {
+        _input = s;
+    }
+
+    private async Task SendAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_input) || _busy)
+        {
+            return;
+        }
+
+        _error = null;
+        var prompt = _input.Trim();
+        _input = string.Empty;
+        _messages.Add(new ChatMessage("user", prompt));
+        _busy = true;
+
+        try
+        {
+            var userToken = await TryGetUserTokenAsync();
+            var result = await Chat.SendAsync(prompt, _previousResponseId, userToken);
+            _previousResponseId = result.ResponseId;
+            _messages.Add(new ChatMessage("assistant", result.AssistantText, result.ToolCalls));
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Chat turn failed");
+            _error = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    // When OAuth flow-through is enabled, acquire a token for the APIM-protected scope
+    // and forward it to the MCP servers. Returns null when auth is disabled.
+    private async Task<string?> TryGetUserTokenAsync()
+    {
+        if (!Options.EnableAuth)
+        {
+            return null;
+        }
+
+        var tokenAcquisition = Services.GetService<ITokenAcquisition>();
+        var scopes = (Configuration?["DownstreamApi:Scopes"]?.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            ?? Array.Empty<string>();
+        if (tokenAcquisition is null || scopes.Length == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            return await tokenAcquisition.GetAccessTokenForUserAsync(scopes);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Could not acquire user token; falling back to gateway key only");
+            return null;
+        }
+    }
+
+    [Inject] private IConfiguration? Configuration { get; set; }
+
+    private sealed record ChatMessage(string Role, string Text, IReadOnlyList<ToolCallInfo> ToolCalls)
+    {
+        public ChatMessage(string role, string text) : this(role, text, Array.Empty<ToolCallInfo>()) { }
+    }
+}

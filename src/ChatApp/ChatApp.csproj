@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ChatApp</RootNamespace>
+    <UserSecretsId>0bc9b10d-3a89-4729-a3a2-77c37e83ca05</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Azure.Identity" Version="1.21.0" />
+    <PackageReference Include="Azure.Monitor.OpenTelemetry.AspNetCore" Version="1.5.0" />
+    <PackageReference Include="Microsoft.Identity.Web" Version="3.8.2" />
+    <PackageReference Include="Microsoft.Identity.Web.UI" Version="3.8.2" />
+    <!--
+      Explicitly restore the Blazor framework static web assets (which include
+      _framework/blazor.web.js). When the SDK builds on a Linux host targeting the
+      same RID it uses the installed shared framework, whose static-web-assets do
+      NOT include blazor.web.js, so the file is silently dropped from the publish
+      output and the UI loses all interactivity (404). Referencing the assets
+      package forces it to be restored and copied. Keep this version aligned with
+      the aspnet runtime base image.
+    -->
+    <PackageReference Include="Microsoft.AspNetCore.App.Internal.Assets" Version="10.0.9" />
+  </ItemGroup>
+
+</Project>

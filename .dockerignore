@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/.git/
+**/.github/
+**/node_modules/
+**/*.user
+.azure/
+azure.yaml
+README.md

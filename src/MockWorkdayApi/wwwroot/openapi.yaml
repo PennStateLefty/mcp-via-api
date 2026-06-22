@@ -1,0 +1,202 @@
+openapi: "3.1.0"
+info:
+  title: Mock Workday API
+  description: >
+    A mock workforce management API providing access to person and managing unit
+    data. Inspired by a Workday-style HR system. Also exposes an MCP server at
+    /mcp for AI tool integration via Streamable HTTP.
+  version: "1.0.0"
+  contact:
+    name: API Support
+
+servers:
+  - url: /
+    description: Relative base path
+
+paths:
+  /api/persons:
+    get:
+      operationId: getAllPersons
+      summary: Get all persons
+      description: Returns a list of all persons in the system.
+      tags:
+        - Persons
+      responses:
+        "200":
+          description: A list of persons
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Person"
+
+  /api/persons/{id}:
+    get:
+      operationId: getPersonById
+      summary: Get a person by ID
+      description: Returns a single person by their unique identifier.
+      tags:
+        - Persons
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The unique identifier of the person
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The requested person
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Person"
+        "404":
+          description: Person not found
+
+  /api/managing-units:
+    get:
+      operationId: getAllManagingUnits
+      summary: Get all managing units
+      description: Returns a list of all managing units (departments) in the organization.
+      tags:
+        - Managing Units
+      responses:
+        "200":
+          description: A list of managing units
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ManagingUnit"
+
+  /api/managing-units/{id}:
+    get:
+      operationId: getManagingUnitById
+      summary: Get a managing unit by ID
+      description: Returns a single managing unit by its unique identifier.
+      tags:
+        - Managing Units
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The unique identifier of the managing unit
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The requested managing unit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ManagingUnit"
+        "404":
+          description: Managing unit not found
+
+  /api/managing-units/{id}/persons:
+    get:
+      operationId: getPersonsByManagingUnit
+      summary: Get persons in a managing unit
+      description: Returns all persons (workers) assigned to a specific managing unit.
+      tags:
+        - Managing Units
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The unique identifier of the managing unit
+          schema:
+            type: string
+      responses:
+        "200":
+          description: A list of persons in the managing unit
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Person"
+        "404":
+          description: Managing unit not found
+
+components:
+  schemas:
+    Person:
+      type: object
+      required:
+        - id
+        - firstName
+        - lastName
+        - email
+        - jobTitle
+        - salary
+        - phone
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the person
+        firstName:
+          type: string
+          description: First name
+        lastName:
+          type: string
+          description: Last name
+        email:
+          type: string
+          format: email
+          description: Email address
+        jobTitle:
+          type: string
+          description: Job title
+        salary:
+          type: number
+          description: Annual salary
+        phone:
+          type: string
+          description: Phone number
+
+    PersonLimited:
+      type: object
+      required:
+        - id
+        - firstName
+        - lastName
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the person
+        firstName:
+          type: string
+          description: First name
+        lastName:
+          type: string
+          description: Last name
+
+    ManagingUnit:
+      type: object
+      required:
+        - id
+        - name
+        - manager
+        - costCenterCode
+        - workers
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the managing unit
+        name:
+          type: string
+          description: Department name
+        manager:
+          $ref: "#/components/schemas/Person"
+        costCenterCode:
+          type: string
+          description: Cost center code for the department
+        workers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Person"
+          description: List of workers in the managing unit

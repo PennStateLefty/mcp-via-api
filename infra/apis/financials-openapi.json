@@ -1,0 +1,539 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "MockFinancialsApi | v1",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5044/"
+    }
+  ],
+  "paths": {
+    "/api/clients": {
+      "get": {
+        "tags": [
+          "Clients"
+        ],
+        "summary": "Get all clients",
+        "description": "Returns all clients (customers) of the firm, including industry and primary contact.",
+        "operationId": "GetAllClients",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SeedClient"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clients/{id}": {
+      "get": {
+        "tags": [
+          "Clients"
+        ],
+        "summary": "Get a client by ID",
+        "description": "Returns a single client by its unique identifier.",
+        "operationId": "GetClientById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/clients/{id}/matters": {
+      "get": {
+        "tags": [
+          "Clients"
+        ],
+        "summary": "Get matters for a client",
+        "description": "Returns all matters/engagements performed for the specified client.",
+        "operationId": "GetMattersByClient",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/clients/{id}/invoices": {
+      "get": {
+        "tags": [
+          "Clients"
+        ],
+        "summary": "Get invoices for a client",
+        "description": "Returns all invoices billed to the specified client.",
+        "operationId": "GetInvoicesByClient",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/matters": {
+      "get": {
+        "tags": [
+          "Matters"
+        ],
+        "summary": "Get all matters",
+        "description": "Returns all matters/engagements, each tied to a client, responsible partner, and practice group.",
+        "operationId": "GetAllMatters",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SeedMatter"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/matters/{id}": {
+      "get": {
+        "tags": [
+          "Matters"
+        ],
+        "summary": "Get a matter by ID",
+        "description": "Returns a single matter/engagement by its unique identifier.",
+        "operationId": "GetMatterById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/matters/{id}/timesheets": {
+      "get": {
+        "tags": [
+          "Matters"
+        ],
+        "summary": "Get timesheets for a matter",
+        "description": "Returns all time entries logged against the specified matter/engagement.",
+        "operationId": "GetTimesheetsByMatter",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/matters/{id}/invoices": {
+      "get": {
+        "tags": [
+          "Matters"
+        ],
+        "summary": "Get invoices for a matter",
+        "description": "Returns all invoices generated for the specified matter/engagement.",
+        "operationId": "GetInvoicesByMatter",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/timesheets": {
+      "get": {
+        "tags": [
+          "Timesheets"
+        ],
+        "summary": "Get all timesheet entries",
+        "description": "Returns all billable time entries. Each entry references a person and a matter, with hours, bill rate, and computed amount.",
+        "operationId": "GetAllTimesheets",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SeedTimeEntry"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/timesheets/by-person/{personId}": {
+      "get": {
+        "tags": [
+          "Timesheets"
+        ],
+        "summary": "Get timesheets for a person",
+        "description": "Returns all time entries logged by the specified person (matches a Workday person ID).",
+        "operationId": "GetTimesheetsByPerson",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SeedTimeEntry"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invoices": {
+      "get": {
+        "tags": [
+          "Invoices"
+        ],
+        "summary": "Get all invoices",
+        "description": "Returns all customer invoices. Each invoice aggregates time entries into per-person lines with a reconciled total.",
+        "operationId": "GetAllInvoices",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SeedInvoice"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invoices/{id}": {
+      "get": {
+        "tags": [
+          "Invoices"
+        ],
+        "summary": "Get an invoice by ID",
+        "description": "Returns a single invoice by its unique identifier, including line items and total.",
+        "operationId": "GetInvoiceById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "InvoiceStatus": {
+        "enum": [
+          "Draft",
+          "Sent",
+          "Paid"
+        ]
+      },
+      "MatterStatus": {
+        "enum": [
+          "Active",
+          "OnHold",
+          "Closed"
+        ]
+      },
+      "SeedClient": {
+        "required": [
+          "id",
+          "name",
+          "industry",
+          "primaryContactName",
+          "primaryContactEmail"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "industry": {
+            "type": "string"
+          },
+          "primaryContactName": {
+            "type": "string"
+          },
+          "primaryContactEmail": {
+            "type": "string"
+          }
+        }
+      },
+      "SeedInvoice": {
+        "required": [
+          "id",
+          "clientId",
+          "matterId",
+          "periodStart",
+          "periodEnd",
+          "status",
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "matterId": {
+            "type": "string"
+          },
+          "periodStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodEnd": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InvoiceStatus"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SeedInvoiceLine"
+            }
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "SeedInvoiceLine": {
+        "required": [
+          "personId",
+          "personName",
+          "hours",
+          "rate"
+        ],
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string"
+          },
+          "personName": {
+            "type": "string"
+          },
+          "hours": {
+            "type": "number",
+            "format": "double"
+          },
+          "rate": {
+            "type": "number",
+            "format": "double"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "SeedMatter": {
+        "required": [
+          "id",
+          "name",
+          "clientId",
+          "responsiblePartnerPersonId",
+          "practiceGroupId",
+          "status",
+          "budgetHours",
+          "openedDate"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "responsiblePartnerPersonId": {
+            "type": "string"
+          },
+          "practiceGroupId": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MatterStatus"
+          },
+          "budgetHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "openedDate": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "SeedTimeEntry": {
+        "required": [
+          "id",
+          "personId",
+          "matterId",
+          "date",
+          "hours",
+          "billRate",
+          "narrative"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "personId": {
+            "type": "string"
+          },
+          "matterId": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "hours": {
+            "type": "number",
+            "format": "double"
+          },
+          "billRate": {
+            "type": "number",
+            "format": "double"
+          },
+          "narrative": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Clients"
+    },
+    {
+      "name": "Matters"
+    },
+    {
+      "name": "Timesheets"
+    },
+    {
+      "name": "Invoices"
+    }
+  ]
+}

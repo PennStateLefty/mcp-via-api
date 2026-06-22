@@ -1,0 +1,11 @@
+{
+  "resourcesResourceGroups": "rg-",
+  "insightsComponents": "appi-",
+  "operationalInsightsWorkspaces": "log-",
+  "containerRegistryRegistries": "cr",
+  "appManagedEnvironments": "cae-",
+  "appContainerApps": "ca-",
+  "managedIdentityUserAssignedIdentities": "id-",
+  "cognitiveServicesAccounts": "aoai-",
+  "apiManagementService": "apim-"
+}

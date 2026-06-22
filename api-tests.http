@@ -1,0 +1,159 @@
+### ============================================================
+### Professional Services MCP Demo — REST Client tests
+### ============================================================
+### Covers the two backends (Workday HR + Financials) and the
+### APIM MCP gateway (two MCP servers). Toggle @host between local
+### and the deployed Container Apps / APIM gateway.
+###
+### After `azd provision` run:  azd env get-values
+### to discover the live hosts, then paste them below.
+### ============================================================
+
+### --- Backends (direct) ---
+# Local:  @workday = http://localhost:5032   @financials = http://localhost:5033
+@workday = https://REPLACE-workday.azurecontainerapps.io
+@financials = https://REPLACE-financials.azurecontainerapps.io
+
+### --- APIM gateway + subscription key ---
+@apim = https://REPLACE-apim.azure-api.net
+@subKey = REPLACE-WITH-APIM-SUBSCRIPTION-KEY
+
+### ============================================================
+### Health
+### ============================================================
+
+GET {{workday}}/healthz
+
+###
+GET {{financials}}/healthz
+
+### ============================================================
+### Workday REST (HR) — note the /api prefix
+### ============================================================
+
+### All persons
+GET {{workday}}/api/persons
+
+### All managing units / practice groups
+GET {{workday}}/api/managing-units
+
+### ============================================================
+### Financials REST
+### ============================================================
+
+### All clients
+GET {{financials}}/api/clients
+
+### All matters / engagements
+GET {{financials}}/api/matters
+
+### All invoices
+GET {{financials}}/api/invoices
+
+### All timesheets
+GET {{financials}}/api/timesheets
+
+### Matters for a client (relational)
+GET {{financials}}/api/clients/C003/matters
+
+### OpenAPI (imported into APIM as the Financials REST API)
+GET {{financials}}/openapi/v1.json
+
+### ============================================================
+### Workday native MCP — direct (Streamable HTTP)
+### ============================================================
+
+### Initialize
+POST {{workday}}/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "initialize",
+  "params": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": { "name": "rest-client", "version": "1.0.0" }
+  }
+}
+
+### List tools (authoritative set)
+POST {{workday}}/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{ "jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {} }
+
+### ============================================================
+### MCP via APIM gateway #1 — Workday (passthrough)
+### Requires the subscription key.
+### ============================================================
+
+### Initialize
+POST {{apim}}/workday-mcp/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+Ocp-Apim-Subscription-Key: {{subKey}}
+
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "initialize",
+  "params": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": { "name": "rest-client", "version": "1.0.0" }
+  }
+}
+
+### List tools
+POST {{apim}}/workday-mcp/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+Ocp-Apim-Subscription-Key: {{subKey}}
+
+{ "jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {} }
+
+### ============================================================
+### MCP via APIM gateway #2 — Financials (REST-as-MCP)
+### ============================================================
+
+### Initialize
+POST {{apim}}/financials-mcp/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+Ocp-Apim-Subscription-Key: {{subKey}}
+
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "initialize",
+  "params": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": { "name": "rest-client", "version": "1.0.0" }
+  }
+}
+
+### List tools (12 generated from the REST operations)
+POST {{apim}}/financials-mcp/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+Ocp-Apim-Subscription-Key: {{subKey}}
+
+{ "jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {} }
+
+### Call a tool: get-all-matters
+POST {{apim}}/financials-mcp/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+Ocp-Apim-Subscription-Key: {{subKey}}
+
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": { "name": "get-all-matters", "arguments": {} }
+}

@@ -1,0 +1,15 @@
+@inherits LayoutComponentBase
+@inject ChatApp.Services.ChatOptions Options
+
+<div class="app-shell">
+    <header class="app-header">
+        <div class="brand">
+            <span class="brand-mark">PS</span>
+            <span class="brand-text">Professional Services MCP Chat</span>
+        </div>
+        <div class="firm-badge">@(Options.FirmType?.ToUpperInvariant()) FIRM</div>
+    </header>
+    <main class="app-main">
+        @Body
+    </main>
+</div>
